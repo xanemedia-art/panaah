@@ -1,8 +1,13 @@
+import { useGSAP } from '@gsap/react';
 import { ArrowRight, Compass, Layers, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { MaskRevealText, StatCounter } from '../components/KineticText';
 import { PageHero } from '../components/PageHero';
 import { TransitionLink } from '../components/TransitionLink';
 import { STORY_BEATS, STORY_STATS } from '../data/retreatData';
+import { ensureGsapRegistered, gsap, prefersReducedMotion, ScrollTrigger } from '../utils/gsapMotion';
+
+ensureGsapRegistered();
 
 const CRAFT_PILLARS = [
   {
@@ -23,7 +28,34 @@ const CRAFT_PILLARS = [
 ];
 
 export function AboutPage() {
+  const scrollyRef = useRef<HTMLDivElement | null>(null);
   const [activeBeat, setActiveBeat] = useState(0);
+
+  // Desktop ScrollTrigger syncs scrollytelling beat with scroll position; mobile taps cleanly
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const container = scrollyRef.current;
+      if (!container) return;
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 900px)', () => {
+        const cards = gsap.utils.toArray<HTMLElement>('.scrolly-beat-card', container);
+        cards.forEach((card, idx) => {
+          ScrollTrigger.create({
+            trigger: card,
+            start: 'top 58%',
+            end: 'bottom 42%',
+            onEnter: () => setActiveBeat(idx),
+            onEnterBack: () => setActiveBeat(idx),
+          });
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: scrollyRef }
+  );
 
   return (
     <>
@@ -32,19 +64,21 @@ export function AboutPage() {
         title="A Sanctuary"
         accentWord="Awaits"
         description="Conceived as a quiet mountain refuge in Manali, Panaah brings together traditional Himachali craft and restorative luxury."
-        image="/images/hero-interior.jpg"
+        image="/images/suite-balcony.jpg"
         crumbLabel="OUR STORY"
       />
 
       <section className="story-section">
-        <div className="container">
+        <div ref={scrollyRef} className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="section-header-center reveal-on-scroll">
             <span className="eyebrow">CHRONICLE OF THE ESTATE</span>
-            <h2 className="section-heading" style={{ marginTop: '0.85rem' }}>
-              Rooted in <span className="accent">Mountain Stillness</span>
-            </h2>
+            <MaskRevealText>
+              <h2 className="section-heading" style={{ marginTop: '0.85rem' }}>
+                Rooted in <span className="accent">Mountain Stillness</span>
+              </h2>
+            </MaskRevealText>
             <p className="section-subcopy">
-              Select or scroll through each chapter to explore the philosophy behind Panaah.
+              Scroll or tap each chapter to explore the philosophy behind Panaah.
             </p>
           </div>
 
@@ -88,10 +122,7 @@ export function AboutPage() {
 
               <div className="story-stats" style={{ marginTop: '0.5rem' }}>
                 {STORY_STATS.map((stat) => (
-                  <div key={stat.label}>
-                    <div className="stat-value">{stat.value}</div>
-                    <div className="stat-label">{stat.label}</div>
-                  </div>
+                  <StatCounter key={stat.label} value={stat.value} label={stat.label} />
                 ))}
               </div>
             </div>
@@ -103,12 +134,14 @@ export function AboutPage() {
         className="gallery-section"
         style={{ paddingBlock: 'clamp(4rem, 7vw, 6.5rem)' }}
       >
-        <div className="container">
+        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="section-header-center reveal-on-scroll">
             <span className="eyebrow">ARCHITECTURAL CRAFT</span>
-            <h2 className="section-heading" style={{ marginTop: '0.85rem' }}>
-              Designed for <span className="accent">Slow Living</span>
-            </h2>
+            <MaskRevealText>
+              <h2 className="section-heading" style={{ marginTop: '0.85rem' }}>
+                Designed for <span className="accent">Slow Living</span>
+              </h2>
+            </MaskRevealText>
           </div>
 
           <div className="cards-3">
@@ -147,3 +180,4 @@ export function AboutPage() {
     </>
   );
 }
+export default AboutPage;

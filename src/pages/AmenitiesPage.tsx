@@ -47,7 +47,7 @@ export function AmenitiesPage() {
         title="Curated"
         accentWord="Amenities"
         description="From 360-degree Himalayan vistas and artisanal Himachali dining to 24/7 bespoke concierge, every detail is shaped around ease."
-        image="/images/garden-terrace.jpg"
+        image="/images/DSC_2498.jpg"
         crumbLabel="AMENITIES"
       />
 
@@ -177,3 +177,4 @@ export function AmenitiesPage() {
     </>
   );
 }
+export default AmenitiesPage;

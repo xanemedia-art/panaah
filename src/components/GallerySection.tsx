@@ -1,25 +1,57 @@
+import { useGSAP } from '@gsap/react';
 import { ZoomIn } from 'lucide-react';
-import { useState } from 'react';
-import { GalleryLightbox } from '../components/GalleryLightbox';
+import { useRef, useState } from 'react';
 import { GALLERY_ITEMS } from '../data/retreatData';
+import { ensureGsapRegistered, gsap, prefersReducedMotion } from '../utils/gsapMotion';
+import { GalleryLightbox } from './GalleryLightbox';
+import { MaskRevealText } from './KineticText';
+
+ensureGsapRegistered();
 
 export function GallerySection() {
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useGSAP(
+    () => {
+      const container = gridRef.current;
+      if (!container || prefersReducedMotion()) return;
+      if (window.matchMedia('(max-width: 767px)').matches) return;
+
+      gsap.from('.gallery-tile', {
+        opacity: 0,
+        scale: 0.92,
+        y: 18,
+        duration: 0.45,
+        stagger: { each: 0.055, from: 'center', grid: 'auto' },
+        ease: 'back.out(1.25)',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: container,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+    },
+    { scope: gridRef }
+  );
 
   return (
     <section id="gallery" className="gallery-section">
-      <div className="container">
+      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <header className="section-header-center reveal-on-scroll">
           <span className="eyebrow">VISUAL JOURNEY</span>
-          <h2 className="section-heading" style={{ marginTop: '0.9rem' }}>
-            Gallery
-          </h2>
+          <MaskRevealText>
+            <h2 className="section-heading" style={{ marginTop: '0.9rem' }}>
+              Gallery
+            </h2>
+          </MaskRevealText>
           <p className="section-subcopy">
             A glimpse into the paradise that awaits you at Panaah
           </p>
         </header>
 
-        <div className="gallery-bento reveal-on-scroll">
+        <div ref={gridRef} className="gallery-bento mobile-snap-reel">
           {GALLERY_ITEMS.map((item, idx) => (
             <button
               key={item.id}

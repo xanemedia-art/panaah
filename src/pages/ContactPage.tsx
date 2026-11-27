@@ -24,7 +24,7 @@ export function ContactPage() {
         title="Find Your"
         accentWord="Sanctuary"
         description="Anchored to our Manali mountain pin, with private SUV transfers, landmark drive times, and 24-hour concierge assistance."
-        image="/images/hero-exterior.jpg"
+        image="/images/DSC_2564.jpg"
         crumbLabel="LOCATION & CONTACT"
       />
 
@@ -161,3 +161,4 @@ export function ContactPage() {
     </>
   );
 }
+export default ContactPage;

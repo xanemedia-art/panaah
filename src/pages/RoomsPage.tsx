@@ -1,21 +1,8 @@
-import { ArrowRight, BedDouble, Eye, Maximize2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { PageHero } from '../components/PageHero';
-import { TransitionLink, useTransitionNavigate } from '../components/TransitionLink';
+import { PanoramicRoomCard } from '../components/PanoramicRoomCard';
+import { useTransitionNavigate } from '../components/TransitionLink';
 import { ROOMS } from '../data/retreatData';
-
-function SpecIcon({ type }: { type: 'size' | 'bed' | 'view' | 'feature' }) {
-  switch (type) {
-    case 'size':
-      return <Maximize2 size={15} />;
-    case 'bed':
-      return <BedDouble size={15} />;
-    case 'view':
-      return <Eye size={15} />;
-    case 'feature':
-      return <Sparkles size={15} />;
-  }
-}
 
 export function RoomsPage() {
   const transitionNavigate = useTransitionNavigate();
@@ -28,10 +15,10 @@ export function RoomsPage() {
     <>
       <PageHero
         eyebrow="ACCOMMODATIONS"
-        title="Rooms &"
-        accentWord="Suites"
+        title="Three Rooms,"
+        accentWord="Three Stories"
         description="Handcrafted cedar sanctuaries overlooking snow-dusted Himalayan ridges and private alpine gardens."
-        image="/images/suite-balcony.jpg"
+        image="/images/DSC_2484.jpg"
         crumbLabel="ROOMS & SUITES"
       />
 
@@ -67,51 +54,14 @@ export function RoomsPage() {
             </button>
           </div>
 
-          <div className="rooms-stack">
-            {filteredRooms.map((room, idx) => (
-              <article
+          <div className="panoramic-rooms-stack">
+            {filteredRooms.map((room) => (
+              <PanoramicRoomCard
                 key={room.id}
-                className={`room-row reveal-on-scroll${idx % 2 === 1 ? ' is-reversed' : ''}`}
-              >
-                <div
-                  className="room-media curtain-reveal"
-                  style={{ viewTransitionName: `suite-hero-${room.slug}` }}
-                >
-                  <img src={room.image} alt={room.title} loading="lazy" />
-                  <div className="room-price-pill">{room.price}</div>
-                </div>
-
-                <div>
-                  <p className="room-tier">{room.tier}</p>
-                  <h2 className="room-title">{room.title}</h2>
-                  <p className="room-desc">{room.longDescription}</p>
-
-                  <div className="room-specs">
-                    {room.specs.map((spec) => (
-                      <div key={spec.label} className="room-spec-item">
-                        <SpecIcon type={spec.icon} />
-                        <span>{spec.label}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center' }}>
-                    <button
-                      type="button"
-                      className="btn-outline-gold"
-                      onClick={() => transitionNavigate(`/book?room=${room.slug}`)}
-                    >
-                      RESERVE THIS SUITE <ArrowRight size={14} />
-                    </button>
-                    <TransitionLink
-                      to={`/rooms/${room.slug}`}
-                      className="text-link-gold"
-                    >
-                      VIEW FLOORPLAN &amp; DETAILS <ArrowRight size={14} />
-                    </TransitionLink>
-                  </div>
-                </div>
-              </article>
+                room={room}
+                enableViewTransition
+                onEnquire={(r) => transitionNavigate(`/book?room=${r.slug}`)}
+              />
             ))}
           </div>
         </div>
@@ -119,3 +69,4 @@ export function RoomsPage() {
     </>
   );
 }
+export default RoomsPage;

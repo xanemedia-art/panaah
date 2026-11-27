@@ -198,7 +198,7 @@ export function BookingPage() {
         title="Booking"
         accentWord="Engine"
         description="Real-time tariff calculation, meal plans, curated Himalayan experiences, and instant reservation confirmation."
-        image="/images/hero-tea.jpg"
+        image="/images/DSC_2409.jpg"
         crumbLabel="RESERVE"
       />
 
@@ -899,3 +899,4 @@ export function BookingPage() {
     </>
   );
 }
+export default BookingPage;

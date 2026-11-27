@@ -1,18 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { Preloader } from './components/Preloader';
 import { ScrollElevationRail } from './components/ScrollElevationRail';
-import { AboutPage } from './pages/AboutPage';
-import { AmenitiesPage } from './pages/AmenitiesPage';
-import { BookingPage } from './pages/BookingPage';
-import { ContactPage } from './pages/ContactPage';
-import { GalleryPage } from './pages/GalleryPage';
 import { HomePage } from './pages/HomePage';
-import { RoomDetailPage } from './pages/RoomDetailPage';
-import { RoomsPage } from './pages/RoomsPage';
+import { ScrollTrigger } from './utils/gsapMotion';
 import { initScrollRevealFallback } from './utils/webModern';
+
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const AmenitiesPage = lazy(() => import('./pages/AmenitiesPage'));
+const RoomsPage = lazy(() => import('./pages/RoomsPage'));
+const RoomDetailPage = lazy(() => import('./pages/RoomDetailPage'));
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const BookingPage = lazy(() => import('./pages/BookingPage'));
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'PANAAH — A Transcendent Himalayan Escape | Manali, India',
@@ -23,6 +25,24 @@ const ROUTE_TITLES: Record<string, string> = {
   '/contact': 'Location & Concierge — PANAAH Manali',
   '/book': 'Reserve Your Stay — PANAAH Booking Engine',
 };
+
+function RouteFallback() {
+  return (
+    <div
+      style={{
+        minHeight: '60dvh',
+        display: 'grid',
+        placeItems: 'center',
+        color: 'var(--gold)',
+        letterSpacing: '0.28em',
+        fontSize: '0.72rem',
+        textTransform: 'uppercase',
+      }}
+    >
+      LOADING SANCTUARY…
+    </div>
+  );
+}
 
 function AppShell() {
   const { pathname } = useLocation();
@@ -36,7 +56,12 @@ function AppShell() {
     document.title = title;
 
     const cleanup = initScrollRevealFallback();
-    return cleanup;
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 180);
+
+    return () => {
+      cleanup();
+      window.clearTimeout(refreshId);
+    };
   }, [pathname]);
 
   return (
@@ -44,17 +69,19 @@ function AppShell() {
       <ScrollElevationRail />
       <Navbar />
       <main>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/amenities" element={<AmenitiesPage />} />
-          <Route path="/rooms" element={<RoomsPage />} />
-          <Route path="/rooms/:slug" element={<RoomDetailPage />} />
-          <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/book" element={<BookingPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/amenities" element={<AmenitiesPage />} />
+            <Route path="/rooms" element={<RoomsPage />} />
+            <Route path="/rooms/:slug" element={<RoomDetailPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/book" element={<BookingPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
     </>

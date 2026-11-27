@@ -179,3 +179,4 @@ export function RoomDetailPage() {
     </>
   );
 }
+export default RoomDetailPage;

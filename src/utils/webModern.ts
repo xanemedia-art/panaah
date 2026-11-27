@@ -1,3 +1,5 @@
+import { ScrollTrigger } from './gsapMotion';
+
 /**
  * Modern web platform progressive enhancements & fallbacks:
  * - Same-document View Transitions with accessible focus routing
@@ -17,8 +19,9 @@ export function navigateWithViewTransition(
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const routeFocus = () => {
+  const routeFocusAndRefresh = () => {
     window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
       const target = document.querySelector<HTMLElement>(focusTargetSelector);
       if (target) {
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
@@ -34,7 +37,7 @@ export function navigateWithViewTransition(
   if (prefersReduced || !docWithVT.startViewTransition) {
     performUpdate();
     window.scrollTo({ top: 0, behavior: 'auto' });
-    routeFocus();
+    routeFocusAndRefresh();
     return;
   }
 
@@ -44,7 +47,7 @@ export function navigateWithViewTransition(
   });
 
   transition.finished.finally(() => {
-    routeFocus();
+    routeFocusAndRefresh();
   });
 }
 

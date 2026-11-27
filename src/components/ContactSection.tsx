@@ -61,7 +61,7 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
             <div className="location-card">
               <img
                 src="/images/suite-balcony.jpg"
-                alt="Panaah mountain balcony overlooking Manali, Himachal Pradesh"
+                alt="Panaah chalet timber balconies beneath orchard boughs and snow-capped Manali peaks"
                 loading="lazy"
               />
               <div className="location-card-caption">

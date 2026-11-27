@@ -51,6 +51,7 @@ export function AmenitiesSection({ onDiscoverAmenity }: AmenitiesSectionProps) {
         </div>
       ))}
 
+      <div className="experience-topo-layer" aria-hidden="true" />
       <div className="experience-overlay" aria-hidden="true" />
 
       <div className="container experience-inner">

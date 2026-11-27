@@ -30,7 +30,7 @@ export function Navbar() {
     if (supportsScrollTimeline) return;
 
     const handleScroll = () => {
-      setScrolledFallback(window.scrollY > 40);
+      setScrolledFallback(window.scrollY > 36);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -43,8 +43,8 @@ export function Navbar() {
   };
 
   return (
-    <header className={`site-header${scrolledFallback ? ' is-scrolled' : ''}`}>
-      <nav className="nav-inner" aria-label="Primary navigation">
+    <header className={`site-header site-header--floating${scrolledFallback ? ' is-scrolled' : ''}`}>
+      <nav className="nav-pill" aria-label="Primary navigation">
         <TransitionLink to="/" className="brand-wordmark">
           PANAAH
         </TransitionLink>
@@ -65,10 +65,10 @@ export function Navbar() {
         <div className="nav-cta-wrap">
           <button
             type="button"
-            className="btn-book-nav"
+            className="btn-pill-reserve"
             onClick={() => transitionNavigate('/book')}
           >
-            BOOK NOW
+            RESERVE
           </button>
         </div>
 
@@ -84,21 +84,7 @@ export function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            top: '72px',
-            left: 0,
-            right: 0,
-            background: 'rgba(18, 20, 24, 0.98)',
-            borderBottom: '1px solid rgba(212, 175, 55, 0.25)',
-            padding: '1.5rem 6vw 2rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1rem',
-            zIndex: 45,
-          }}
-        >
+        <div className="mobile-pill-drawer" role="dialog" aria-label="Mobile navigation">
           {NAV_ITEMS.map((item) => (
             <TransitionLink
               key={item.to}
@@ -111,14 +97,14 @@ export function Navbar() {
           ))}
           <button
             type="button"
-            className="btn-book-nav"
+            className="btn-pill-reserve"
             style={{ marginTop: '0.5rem', alignSelf: 'flex-start' }}
             onClick={() => {
               setMobileOpen(false);
               transitionNavigate('/book');
             }}
           >
-            BOOK NOW
+            RESERVE A STAY
           </button>
         </div>
       )}

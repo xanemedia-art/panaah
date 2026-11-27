@@ -1,8 +1,12 @@
+import { useGSAP } from '@gsap/react';
 import { ZoomIn } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { GalleryLightbox } from '../components/GalleryLightbox';
 import { PageHero } from '../components/PageHero';
 import { GALLERY_ITEMS } from '../data/retreatData';
+import { ensureGsapRegistered, gsap, prefersReducedMotion } from '../utils/gsapMotion';
+
+ensureGsapRegistered();
 
 const CATEGORIES = [
   'All',
@@ -13,6 +17,7 @@ const CATEGORIES = [
 ] as const;
 
 export function GalleryPage() {
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('All');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -21,6 +26,25 @@ export function GalleryPage() {
       ? GALLERY_ITEMS
       : GALLERY_ITEMS.filter((item) => item.category === category);
 
+  useGSAP(
+    () => {
+      const container = gridRef.current;
+      if (!container || prefersReducedMotion()) return;
+      if (window.matchMedia('(max-width: 767px)').matches) return;
+
+      gsap.from('.gallery-tile', {
+        opacity: 0,
+        scale: 0.92,
+        y: 16,
+        duration: 0.42,
+        stagger: { each: 0.05, from: 'center', grid: 'auto' },
+        ease: 'back.out(1.2)',
+        clearProps: 'transform,opacity',
+      });
+    },
+    { scope: gridRef, dependencies: [category] }
+  );
+
   return (
     <>
       <PageHero
@@ -28,12 +52,12 @@ export function GalleryPage() {
         title="Inside"
         accentWord="Panaah"
         description="Explore sunlit deodar interiors, snow-lined balcony mornings, and peaceful alpine gardens across the estate."
-        image="/images/valley-suite.jpg"
+        image="/images/suite-balcony.jpg"
         crumbLabel="GALLERY"
       />
 
       <section className="gallery-section">
-        <div className="container">
+        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="filter-pills" role="tablist" aria-label="Filter gallery photos">
             {CATEGORIES.map((cat) => (
               <button
@@ -52,7 +76,7 @@ export function GalleryPage() {
             ))}
           </div>
 
-          <div className="gallery-bento">
+          <div ref={gridRef} className="gallery-bento mobile-snap-reel">
             {visibleItems.map((item, idx) => (
               <button
                 key={item.id}
@@ -81,3 +105,4 @@ export function GalleryPage() {
     </>
   );
 }
+export default GalleryPage;
