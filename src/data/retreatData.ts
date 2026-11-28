@@ -83,7 +83,7 @@ export interface NearbyLandmark {
 export const PROPERTY_CONFIG = {
   brand: 'KRIDAY VILLA',
   displayName: 'Kriday Villa',
-  domain: 'https://kridayteaan.com',
+  domain: 'https://www.kridayteaan.com',
   subtitle: 'A Boutique Himalayan Resort & Pool Sanctuary',
   locationShort: 'JAGATSUKH, MANALI',
   coordinatesDisplay: '32.1976° N, 77.2143° E',
