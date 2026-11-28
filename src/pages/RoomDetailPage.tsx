@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { ResponsiveImage } from '../components/ResponsiveImage';
 import { TransitionLink, useTransitionNavigate } from '../components/TransitionLink';
 import { MEAL_PLANS, ROOMS } from '../data/retreatData';
 
@@ -17,7 +18,12 @@ export function RoomDetailPage() {
           className="page-hero-bg"
           style={{ viewTransitionName: `suite-hero-${room.slug}` }}
         >
-          <img src={room.gallery[selectedPhoto] ?? room.image} alt={room.title} />
+          <ResponsiveImage
+            src={room.gallery[selectedPhoto] ?? room.image}
+            alt={room.title}
+            priority
+            sizes="100vw"
+          />
         </div>
         <div className="page-hero-scrim" aria-hidden="true" />
 
@@ -52,6 +58,7 @@ export function RoomDetailPage() {
                     key={imgSrc + idx}
                     type="button"
                     onClick={() => setSelectedPhoto(idx)}
+                    aria-pressed={idx === selectedPhoto}
                     aria-label={`View suite angle ${idx + 1}`}
                     style={{
                       padding: 0,
@@ -65,9 +72,10 @@ export function RoomDetailPage() {
                           : '1px solid var(--border-subtle)',
                     }}
                   >
-                    <img
+                    <ResponsiveImage
                       src={imgSrc}
                       alt={`${room.title} view ${idx + 1}`}
+                      sizes="(max-width: 900px) 30vw, 180px"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   </button>

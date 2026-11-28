@@ -1,6 +1,8 @@
 import { ArrowUpRight, CheckCircle2, Clock, Mail, MapPin } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { PROPERTY_CONFIG } from '../data/retreatData';
 import { initFormAriaSync } from '../utils/webModern';
+import { ResponsiveImage } from './ResponsiveImage';
 
 interface ContactSectionProps {
   selectedRoom: string;
@@ -59,14 +61,16 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
         <div className="contact-grid">
           <div className="reveal-on-scroll">
             <div className="location-card">
-              <img
+              <ResponsiveImage
                 src="/images/suite-balcony.jpg"
-                alt="Panaah chalet timber balconies beneath orchard boughs and snow-capped Manali peaks"
-                loading="lazy"
+                alt={`${PROPERTY_CONFIG.displayName} timber balconies beneath orchard boughs and snow-capped Jagatsukh peaks`}
+                sizes="(max-width: 900px) 100vw, 45vw"
               />
               <div className="location-card-caption">
-                <h3 className="location-card-title">Panaah</h3>
-                <p className="location-card-sub">Manali, Himachal Pradesh</p>
+                <h3 className="location-card-title">{PROPERTY_CONFIG.displayName}</h3>
+                <p className="location-card-sub">
+                  {PROPERTY_CONFIG.addressLines[0]} · {PROPERTY_CONFIG.addressLines[1]}
+                </p>
               </div>
             </div>
 
@@ -77,12 +81,12 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                   <span>LOCATION</span>
                 </div>
                 <p className="info-tile-text">
-                  Manali, Himachal Pradesh
+                  {PROPERTY_CONFIG.addressLines[0]}
                   <br />
-                  India 175131
+                  {PROPERTY_CONFIG.addressLines[1]}
                 </p>
                 <a
-                  href="https://maps.app.goo.gl/hoMCtGiDqk9jMxjw5"
+                  href={PROPERTY_CONFIG.mapsPinUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="info-tile-link"
@@ -97,9 +101,9 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                   <span>CONTACT</span>
                 </div>
                 <p className="info-tile-text">
-                  +91 98765 43210
+                  {PROPERTY_CONFIG.phone}
                   <br />
-                  reservations@panaah.com
+                  {PROPERTY_CONFIG.email}
                 </p>
               </div>
 
@@ -108,7 +112,7 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                   <Clock size={13} />
                   <span>CHECK-IN</span>
                 </div>
-                <p className="info-tile-text">2:00 PM onwards</p>
+                <p className="info-tile-text">{PROPERTY_CONFIG.checkInTime}</p>
               </div>
 
               <div className="info-tile">
@@ -116,7 +120,7 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                   <Clock size={13} />
                   <span>CHECK-OUT</span>
                 </div>
-                <p className="info-tile-text">11:00 AM</p>
+                <p className="info-tile-text">{PROPERTY_CONFIG.checkOutTime}</p>
               </div>
             </div>
           </div>
@@ -145,7 +149,7 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                 <div className="field">
                   <label htmlFor="email">EMAIL</label>
                   <span id="email-hint" className="field-hint">
-                    Format: you@email.com
+                    Format: You@domain.com
                   </span>
                   <input
                     id="email"
@@ -153,14 +157,14 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                     type="email"
                     required
                     autoComplete="email"
-                    placeholder="you@email.com"
+                    placeholder="You@domain.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     aria-describedby="email-hint"
                     data-error="email-error"
                   />
                   <div id="email-error" className="field-error">
-                    Please enter a valid email address (e.g. you@email.com).
+                    Please enter a valid email address (e.g. You@domain.com).
                   </div>
                 </div>
 
@@ -175,7 +179,7 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                     type="tel"
                     required
                     autoComplete="tel"
-                    placeholder="+91 98765 43210"
+                    placeholder={PROPERTY_CONFIG.phone}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     aria-describedby="phone-hint"
@@ -267,8 +271,8 @@ export function ContactSection({ selectedRoom }: ContactSectionProps) {
                     <strong>Inquiry Received</strong>
                   </div>
                   <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                    Thank you, {fullName || 'Guest'}. Our Manali concierge has received your inquiry
-                    for {guests} and will reply within 24 hours.
+                    Thank you, {fullName || 'Guest'}. Our {PROPERTY_CONFIG.displayName} Jagatsukh
+                    concierge has received your inquiry for {guests} and will reply within 24 hours.
                   </p>
                 </div>
               )}

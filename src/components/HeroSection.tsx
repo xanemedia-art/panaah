@@ -10,6 +10,7 @@ import {
 } from '../utils/gsapMotion';
 import { AtmosphereCanvas } from './AtmosphereCanvas';
 import { KineticHeadline } from './KineticText';
+import { ResponsiveImage } from './ResponsiveImage';
 
 ensureGsapRegistered();
 
@@ -168,7 +169,7 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
   };
 
   return (
-    <section ref={heroRef} id="home" className="hero" aria-label="Welcome to Panaah">
+    <section ref={heroRef} id="home" className="hero" aria-label={`Welcome to ${PROPERTY_CONFIG.displayName}`}>
       <div ref={slidesWrapRef} className="hero-slides" aria-hidden="true">
         {HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === activeSlide;
@@ -183,7 +184,7 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
 
           return (
             <div key={slide.src} className={className}>
-              <img src={slide.src} alt={slide.alt} fetchPriority={idx === 0 ? 'high' : 'auto'} />
+              <ResponsiveImage src={slide.src} alt={slide.alt} priority={idx === 0} sizes="100vw" />
             </div>
           );
         })}
@@ -219,7 +220,7 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
 
       <div ref={centerRef} className="hero-center">
         <p className="hero-eyebrow">THE SANCTUARY AWAITS</p>
-        <KineticHeadline text="PANAAH" className="hero-title" />
+        <KineticHeadline text={PROPERTY_CONFIG.brand} className="hero-title" />
         <p className="hero-subtitle">{PROPERTY_CONFIG.subtitle}</p>
 
         <button ref={ctaRef} type="button" className="hero-cta-pill" onClick={onReserveClick}>
@@ -227,7 +228,7 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
             <ArrowRight size={16} />
           </span>
           <span className="hero-cta-text">
-            <span className="hero-cta-title">RESERVE A VILLA</span>
+            <span className="hero-cta-title">RESERVE A STAY</span>
             <span className="hero-cta-sub">CHECK AVAILABILITY</span>
           </span>
         </button>

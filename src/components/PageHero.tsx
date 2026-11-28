@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react';
+import { ResponsiveImage } from './ResponsiveImage';
 import { TransitionLink } from './TransitionLink';
 
 interface PageHeroProps {
@@ -21,7 +22,7 @@ export function PageHero({
   return (
     <section className="page-hero" aria-label={title}>
       <div className="page-hero-bg" aria-hidden="true">
-        <img src={image} alt="" />
+        <ResponsiveImage src={image} alt="" priority sizes="100vw" />
       </div>
       <div className="page-hero-scrim" aria-hidden="true" />
 

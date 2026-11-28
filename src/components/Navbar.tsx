@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { PROPERTY_CONFIG } from '../data/retreatData';
 import { TransitionLink, useTransitionNavigate } from './TransitionLink';
 
 const NAV_ITEMS = [
@@ -46,7 +47,7 @@ export function Navbar() {
     <header className={`site-header site-header--floating${scrolledFallback ? ' is-scrolled' : ''}`}>
       <nav className="nav-pill" aria-label="Primary navigation">
         <TransitionLink to="/" className="brand-wordmark">
-          PANAAH
+          {PROPERTY_CONFIG.brand}
         </TransitionLink>
 
         <ul className="nav-links">

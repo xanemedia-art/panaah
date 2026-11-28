@@ -1,10 +1,11 @@
 import { useGSAP } from '@gsap/react';
 import { ZoomIn } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { GALLERY_ITEMS } from '../data/retreatData';
+import { GALLERY_ITEMS, PROPERTY_CONFIG } from '../data/retreatData';
 import { ensureGsapRegistered, gsap, prefersReducedMotion } from '../utils/gsapMotion';
 import { GalleryLightbox } from './GalleryLightbox';
 import { MaskRevealText } from './KineticText';
+import { ResponsiveImage } from './ResponsiveImage';
 
 ensureGsapRegistered();
 
@@ -47,7 +48,7 @@ export function GallerySection() {
             </h2>
           </MaskRevealText>
           <p className="section-subcopy">
-            A glimpse into the paradise that awaits you at Panaah
+            A glimpse into the alpine sanctuary awaiting you at {PROPERTY_CONFIG.displayName}
           </p>
         </header>
 
@@ -60,7 +61,15 @@ export function GallerySection() {
               onClick={() => setSelectedIndex(idx)}
               aria-label={`View gallery photo: ${item.alt}`}
             >
-              <img src={item.src} alt={item.alt} loading="lazy" />
+              <ResponsiveImage
+                src={item.src}
+                alt={item.alt}
+                sizes={
+                  item.span === 'hero'
+                    ? '(max-width: 900px) 94vw, 50vw'
+                    : '(max-width: 900px) 50vw, 25vw'
+                }
+              />
               <span className="gallery-tile-hover" aria-hidden="true">
                 <ZoomIn size={22} strokeWidth={1.6} />
               </span>

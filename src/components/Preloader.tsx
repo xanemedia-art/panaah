@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PROPERTY_CONFIG } from '../data/retreatData';
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -40,7 +41,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <div
       className={`preloader${opening ? ' is-opening' : ''}`}
       role="status"
-      aria-label="Loading Panaah luxury sanctuary"
+      aria-label={`Loading ${PROPERTY_CONFIG.displayName} boutique resort`}
     >
       <div className="preloader-panels" aria-hidden="true">
         <div className="preloader-panel preloader-panel--left">
@@ -81,7 +82,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <div className="preloader-orb-ring" aria-hidden="true" />
         <div className="preloader-orb-ring-inner" aria-hidden="true" />
         <div className="preloader-orb-label">
-          PANAAH
+          {PROPERTY_CONFIG.brand}
           <span className="preloader-orb-percent">{progress}%</span>
         </div>
       </div>

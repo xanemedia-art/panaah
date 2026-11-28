@@ -15,9 +15,9 @@ export function RoomsPage() {
     <>
       <PageHero
         eyebrow="ACCOMMODATIONS"
-        title="Three Rooms,"
+        title="Twelve Suites,"
         accentWord="Three Stories"
-        description="Handcrafted cedar sanctuaries overlooking snow-dusted Himalayan ridges and private alpine gardens."
+        description="Handcrafted cedar sanctuaries at Kriday Villa in Jagatsukh, Manali — overlooking snow-dusted Himalayan ridges, orchard greens, and our outdoor pool grounds."
         image="/images/DSC_2484.jpg"
         crumbLabel="ROOMS & SUITES"
       />

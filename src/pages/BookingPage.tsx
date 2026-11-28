@@ -4,6 +4,7 @@ import {
   CalendarPlus,
   Check,
   CheckCircle2,
+  Clock,
   Printer,
   ShieldCheck,
   Sparkles,
@@ -12,6 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHero } from '../components/PageHero';
+import { ResponsiveImage } from '../components/ResponsiveImage';
 import {
   BOOKING_ADDONS,
   MEAL_PLANS,
@@ -20,48 +22,136 @@ import {
 } from '../data/retreatData';
 import { initFormAriaSync } from '../utils/webModern';
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const HYDRATION_FALLBACK_TODAY = '2026-11-28';
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoDate(val: string | null): val is string {
+  if (!val || !ISO_DATE_RE.test(val)) return false;
+  const [y, m, d] = val.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+function addDaysIso(baseIso: string, days: number): string {
+  const [y, m, d] = baseIso.split('-').map(Number);
+  const utcMs = Date.UTC(y, (m || 1) - 1, (d || 1) + days);
+  return new Date(utcMs).toISOString().slice(0, 10);
+}
+
 function formatIsoOffset(daysFromToday: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + daysFromToday);
-  return d.toISOString().split('T')[0];
+  const istNow = new Date(Date.now() + IST_OFFSET_MS);
+  const istTodayIso = istNow.toISOString().slice(0, 10);
+  return addDaysIso(istTodayIso, daysFromToday);
 }
 
 function diffNights(startIso: string, endIso: string): number {
-  const start = new Date(startIso);
-  const end = new Date(endIso);
-  const diff = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  const matchA = ISO_DATE_RE.test(startIso) ? startIso.split('-').map(Number) : null;
+  const matchB = ISO_DATE_RE.test(endIso) ? endIso.split('-').map(Number) : null;
+  if (!matchA || !matchB) return 1;
+  const startMs = Date.UTC(matchA[0], matchA[1] - 1, matchA[2]);
+  const endMs = Date.UTC(matchB[0], matchB[1] - 1, matchB[2]);
+  const diff = Math.round((endMs - startMs) / (1000 * 60 * 60 * 24));
   return Number.isFinite(diff) && diff > 0 ? diff : 1;
+}
+
+function parseClampedInt(val: string | null, fallback: number, min: number, max: number): number {
+  if (!val) return fallback;
+  const parsed = Number.parseInt(val, 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function parseMealPlan(val: string | null): 'ep' | 'cp' | 'map' {
+  const normalized = (val ?? '').trim().toLowerCase();
+  if (normalized === 'ep' || normalized === 'cp' || normalized === 'map') {
+    return normalized;
+  }
+  return 'cp';
 }
 
 const PROMO_CODES: Record<string, { label: string; rate: number; minNights: number }> = {
   STAY3: { label: 'Extended Stay Privilege (10% off 3+ nights)', rate: 0.1, minNights: 3 },
-  PANAAH10: { label: 'Direct Sanctuary Welcome (10% off)', rate: 0.1, minNights: 1 },
+  KRIDAY10: { label: 'Direct Sanctuary Welcome (10% off)', rate: 0.1, minNights: 1 },
 };
+
+function parseBookingQuery(params: URLSearchParams, baseTodayIso: string) {
+  const roomParam = (params.get('room') || '').trim();
+  const isBuyout = roomParam === 'villa-buyout';
+  const matchedRoom = ROOMS.find((r) => r.slug === roomParam || r.id === roomParam);
+
+  const checkInParam = params.get('checkIn');
+  const checkOutParam = params.get('checkOut');
+  const hasValidCheckIn = isValidIsoDate(checkInParam);
+  const resolvedCheckIn = hasValidCheckIn ? checkInParam : addDaysIso(baseTodayIso, 7);
+
+  const hasValidCheckOut = isValidIsoDate(checkOutParam) && checkOutParam > resolvedCheckIn;
+  const resolvedCheckOut = hasValidCheckOut
+    ? checkOutParam
+    : hasValidCheckIn
+      ? addDaysIso(resolvedCheckIn, 3)
+      : addDaysIso(baseTodayIso, 10);
+
+  const resolvedNights = diffNights(resolvedCheckIn, resolvedCheckOut);
+  const rawPromo = (params.get('promo') || '').trim().toUpperCase();
+  const matchedPromo = rawPromo ? PROMO_CODES[rawPromo] : undefined;
+
+  let appliedPromo = '';
+  let promoError = '';
+  if (rawPromo) {
+    if (!matchedPromo) {
+      promoError = 'Code not recognized. Try STAY3 (3+ nights) or KRIDAY10.';
+    } else if (resolvedNights < matchedPromo.minNights) {
+      promoError = `${rawPromo} requires a minimum stay of ${matchedPromo.minNights} nights.`;
+    } else {
+      appliedPromo = rawPromo;
+    }
+  }
+
+  return {
+    selectedRoomSlug: matchedRoom?.slug ?? ROOMS[0].slug,
+    fullEstateBuyout: isBuyout,
+    hasValidCheckIn,
+    hasValidCheckOut,
+    checkIn: resolvedCheckIn,
+    checkOut: resolvedCheckOut,
+    adults: parseClampedInt(params.get('adults'), 2, 1, 12),
+    children: parseClampedInt(params.get('children'), 0, 0, 4),
+    roomCount: parseClampedInt(params.get('rooms'), 1, 1, 4),
+    mealPlanId: parseMealPlan(params.get('meal')),
+    promoInput: rawPromo,
+    appliedPromo,
+    promoError,
+  };
+}
+
+const SSR_DEFAULT_QUERY = parseBookingQuery(new URLSearchParams(), HYDRATION_FALLBACK_TODAY);
 
 export function BookingPage() {
   const [searchParams] = useSearchParams();
   const formRef = useRef<HTMLFormElement | null>(null);
-
-  const initialRoomParam = searchParams.get('room') || '';
-  const initialRoom =
-    ROOMS.find((r) => r.slug === initialRoomParam || r.id === initialRoomParam)?.slug ??
-    ROOMS[0].slug;
+  const lastQueryKeyRef = useRef<string | null>(null);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [checkIn, setCheckIn] = useState(() => searchParams.get('checkIn') || formatIsoOffset(7));
-  const [checkOut, setCheckOut] = useState(() => searchParams.get('checkOut') || formatIsoOffset(10));
-  const [adults, setAdults] = useState(() => Number(searchParams.get('adults')) || 2);
-  const [children, setChildren] = useState(0);
-  const [roomCount, setRoomCount] = useState(1);
-  const [fullEstateBuyout, setFullEstateBuyout] = useState(initialRoomParam === 'villa-buyout');
+  const [minCheckIn, setMinCheckIn] = useState(HYDRATION_FALLBACK_TODAY);
+  const [checkIn, setCheckIn] = useState(SSR_DEFAULT_QUERY.checkIn);
+  const [checkOut, setCheckOut] = useState(SSR_DEFAULT_QUERY.checkOut);
+  const [adults, setAdults] = useState(SSR_DEFAULT_QUERY.adults);
+  const [children, setChildren] = useState(SSR_DEFAULT_QUERY.children);
+  const [roomCount, setRoomCount] = useState(SSR_DEFAULT_QUERY.roomCount);
+  const [fullEstateBuyout, setFullEstateBuyout] = useState(SSR_DEFAULT_QUERY.fullEstateBuyout);
 
-  const [selectedRoomSlug, setSelectedRoomSlug] = useState(initialRoom);
-  const [mealPlanId, setMealPlanId] = useState<'ep' | 'cp' | 'map'>('cp');
+  const [selectedRoomSlug, setSelectedRoomSlug] = useState(SSR_DEFAULT_QUERY.selectedRoomSlug);
+  const [mealPlanId, setMealPlanId] = useState<'ep' | 'cp' | 'map'>(SSR_DEFAULT_QUERY.mealPlanId);
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['bonfire-kahwa']);
 
-  const [promoInput, setPromoInput] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<string>('');
-  const [promoError, setPromoError] = useState('');
+  const [promoInput, setPromoInput] = useState(SSR_DEFAULT_QUERY.promoInput);
+  const [appliedPromo, setAppliedPromo] = useState<string>(SSR_DEFAULT_QUERY.appliedPromo);
+  const [promoError, setPromoError] = useState(SSR_DEFAULT_QUERY.promoError);
 
   // Guest Details (Step 4)
   const [guestName, setGuestName] = useState('');
@@ -69,12 +159,35 @@ export function BookingPage() {
   const [guestPhone, setGuestPhone] = useState('');
   const [originCity, setOriginCity] = useState('');
   const [arrivalWindow, setArrivalWindow] = useState('2:00 PM – 5:00 PM');
-  const [dietaryPref, setDietaryPref] = useState('Standard');
+  const [dietaryPref, setDietaryPref] = useState('Standard (Veg & Non-Veg)');
   const [paymentMode, setPaymentMode] = useState<'advance-30' | 'pay-at-property'>('advance-30');
   const [specialNotes, setSpecialNotes] = useState('');
   const [acceptedPolicy, setAcceptedPolicy] = useState(false);
 
   const [bookingRef, setBookingRef] = useState<string | null>(null);
+
+  // Hydrate URL query overrides + live IST dates strictly post-mount so SSR and client initial render match 1:1
+  const queryKey = searchParams.toString();
+  useEffect(() => {
+    const liveToday = formatIsoOffset(0);
+    setMinCheckIn(liveToday);
+    if (lastQueryKeyRef.current === queryKey) return;
+    lastQueryKeyRef.current = queryKey;
+
+    const parsed = parseBookingQuery(searchParams, liveToday);
+    setSelectedRoomSlug(parsed.selectedRoomSlug);
+    setFullEstateBuyout(parsed.fullEstateBuyout);
+    setCheckIn(parsed.checkIn);
+    setCheckOut(parsed.checkOut);
+    setAdults(parsed.adults);
+    setChildren(parsed.children);
+    setRoomCount(parsed.roomCount);
+    setMealPlanId(parsed.mealPlanId);
+    setPromoInput(parsed.promoInput);
+    setAppliedPromo(parsed.appliedPromo);
+    setPromoError(parsed.promoError);
+    setBookingRef(null);
+  }, [queryKey, searchParams]);
 
   useEffect(() => {
     if (step !== 4 || bookingRef) return;
@@ -88,7 +201,9 @@ export function BookingPage() {
   const selectedMealPlan = MEAL_PLANS.find((m) => m.id === mealPlanId) ?? MEAL_PLANS[0];
 
   const effectiveRoomCount = fullEstateBuyout ? 1 : roomCount;
-  const baseNightly = fullEstateBuyout ? 145000 : selectedRoom.pricePerNight;
+  const baseNightly = fullEstateBuyout
+    ? PROPERTY_CONFIG.fullBuyoutPerNight
+    : selectedRoom.pricePerNight;
   const mealPerNight = fullEstateBuyout ? 0 : selectedMealPlan.perNightDelta * effectiveRoomCount;
 
   const accommodationSubtotal = baseNightly * nights * effectiveRoomCount;
@@ -131,7 +246,7 @@ export function BookingPage() {
     }
     const found = PROMO_CODES[code];
     if (!found) {
-      setPromoError('Code not recognized. Try STAY3 (3+ nights) or PANAAH10.');
+      setPromoError('Code not recognized. Try STAY3 (3+ nights) or KRIDAY10.');
       setAppliedPromo('');
       return;
     }
@@ -152,7 +267,7 @@ export function BookingPage() {
       firstInvalid?.focus();
       return;
     }
-    const code = `PNH-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const code = `KDV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     setBookingRef(code);
     window.scrollTo({ top: 180, behavior: 'smooth' });
   };
@@ -160,18 +275,20 @@ export function BookingPage() {
   const downloadCalendarInvite = () => {
     const startCompact = checkIn.replace(/-/g, '');
     const endCompact = checkOut.replace(/-/g, '');
-    const suiteLabel = fullEstateBuyout ? 'Entire Panaah Estate Buyout' : selectedRoom.title;
+    const suiteLabel = fullEstateBuyout
+      ? 'Entire Kriday Villa Buyout (12 Keys)'
+      : selectedRoom.title;
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Panaah Manali//Reservation//EN',
+      'PRODID:-//Kriday Villa Jagatsukh Manali//Reservation//EN',
       'BEGIN:VEVENT',
-      `UID:${bookingRef ?? 'panaah'}@panaah.com`,
+      `UID:${bookingRef ?? 'kriday-villa'}@kridayteaan.com`,
       `DTSTART;VALUE=DATE:${startCompact}`,
       `DTEND;VALUE=DATE:${endCompact}`,
-      `SUMMARY:PANAAH Manali Stay — ${suiteLabel}`,
-      `DESCRIPTION:Reservation ${bookingRef ?? ''} for ${adults} adults, ${children} children. Check-in 2:00 PM.`,
-      `LOCATION:Panaah Manali, Himachal Pradesh (${PROPERTY_CONFIG.mapsPinUrl})`,
+      `SUMMARY:${PROPERTY_CONFIG.brand} Manali Stay — ${suiteLabel}`,
+      `DESCRIPTION:Reservation ${bookingRef ?? ''} for ${adults} adults, ${children} children. Check-in ${PROPERTY_CONFIG.checkInTime} at Duhangan Road, Jagatsukh.`,
+      `LOCATION:Kriday Villa, Duhangan Road, Jagatsukh, Manali, Himachal Pradesh (${PROPERTY_CONFIG.mapsPinUrl})`,
       'END:VEVENT',
       'END:VCALENDAR',
     ].join('\r\n');
@@ -180,14 +297,16 @@ export function BookingPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${bookingRef ?? 'panaah-stay'}.ics`;
+    a.download = `${bookingRef ?? 'kriday-villa-stay'}.ics`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Panaah Concierge, I have placed direct reservation ${bookingRef ?? ''} for ${
-      fullEstateBuyout ? 'Entire Estate Buyout' : `${effectiveRoomCount}x ${selectedRoom.title}`
+    `Hello Kriday Villa Concierge, I have placed direct reservation ${bookingRef ?? ''} for ${
+      fullEstateBuyout
+        ? 'Entire Kriday Villa Buyout (12 Keys)'
+        : `${effectiveRoomCount}x ${selectedRoom.title}`
     } (${checkIn} to ${checkOut}, ${nights} nights, ${adults} Adults, ${children} Children). Guest: ${guestName}. Total: ₹${grandTotal.toLocaleString('en-IN')}.`
   );
 
@@ -244,8 +363,8 @@ export function BookingPage() {
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '1.75rem' }}>
                 Thank you, <strong>{guestName}</strong>. Your reservation summary has been logged for{' '}
                 <strong>{checkIn}</strong> to <strong>{checkOut}</strong> ({nights} night
-                {nights > 1 ? 's' : ''}). Our Manali host desk will connect with you at{' '}
-                <strong>{guestEmail}</strong> and <strong>{guestPhone}</strong>.
+                {nights > 1 ? 's' : ''}). Our {PROPERTY_CONFIG.displayName} Jagatsukh host desk will
+                connect with you at <strong>{guestEmail}</strong> and <strong>{guestPhone}</strong>.
               </p>
 
               <div className="luxury-card" style={{ background: '#141619', marginBottom: '1.75rem' }}>
@@ -253,7 +372,7 @@ export function BookingPage() {
                   <span>Accommodation</span>
                   <strong>
                     {fullEstateBuyout
-                      ? 'Entire Panaah Estate (12 Keys)'
+                      ? 'Entire Kriday Villa Buyout (12 Keys)'
                       : `${effectiveRoomCount} × ${selectedRoom.title} (${selectedMealPlan.code})`}
                   </strong>
                 </div>
@@ -315,15 +434,13 @@ export function BookingPage() {
                         <input
                           id="bk-checkin"
                           type="date"
-                          min={formatIsoOffset(0)}
+                          min={minCheckIn}
                           value={checkIn}
                           onChange={(e) => {
                             const val = e.target.value;
                             setCheckIn(val);
-                            if (checkOut <= val) {
-                              const next = new Date(val);
-                              next.setDate(next.getDate() + 1);
-                              setCheckOut(next.toISOString().split('T')[0]);
+                            if (val && checkOut <= val) {
+                              setCheckOut(addDaysIso(val, 1));
                             }
                           }}
                         />
@@ -347,7 +464,7 @@ export function BookingPage() {
                           value={adults}
                           onChange={(e) => setAdults(Number(e.target.value))}
                         >
-                          {[1, 2, 3, 4, 5, 6, 8, 12].map((n) => (
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
                             <option key={n} value={n}>
                               {n} {n === 1 ? 'Adult' : 'Adults'}
                             </option>
@@ -400,7 +517,7 @@ export function BookingPage() {
 
                       <div className="field field--full">
                         <label htmlFor="bk-promo">PRIVILEGE / PROMO CODE (OPTIONAL)</label>
-                        <span className="field-hint">Try STAY3 (10% off 3+ nights) or PANAAH10</span>
+                        <span className="field-hint">Try STAY3 (10% off 3+ nights) or KRIDAY10</span>
                         <div style={{ display: 'flex', gap: '0.65rem' }}>
                           <input
                             id="bk-promo"
@@ -418,11 +535,31 @@ export function BookingPage() {
                             {promoError}
                           </span>
                         )}
+                        {!promoError && appliedPromo && promoObj && !promoEligible && (
+                          <span style={{ color: '#fbbf24', fontSize: '0.78rem', marginTop: '0.35rem' }}>
+                            {appliedPromo} requires at least {promoObj.minNights} nights.
+                          </span>
+                        )}
                         {promoEligible && (
                           <span style={{ color: '#4ade80', fontSize: '0.8rem', marginTop: '0.35rem' }}>
                             Applied: {promoObj.label}
                           </span>
                         )}
+                      </div>
+                    </div>
+
+                    <div className="guarantee-strip" aria-label="Direct booking privileges">
+                      <div className="guarantee-strip-item">
+                        <ShieldCheck size={15} aria-hidden="true" />
+                        <span>0% OTA fee · Verified direct resort tariff</span>
+                      </div>
+                      <div className="guarantee-strip-item">
+                        <Tag size={15} aria-hidden="true" />
+                        <span>KRIDAY10 &amp; STAY3 (10% privilege)</span>
+                      </div>
+                      <div className="guarantee-strip-item">
+                        <Clock size={15} aria-hidden="true" />
+                        <span>7-day free cancellation on direct stays</span>
                       </div>
                     </div>
 
@@ -443,14 +580,20 @@ export function BookingPage() {
                       <div className="booking-card">
                         <p className="room-tier">EXCLUSIVE PRIVATE SANCTUARY</p>
                         <h2 className="section-heading" style={{ fontSize: '2rem' }}>
-                          Entire Panaah <span className="accent">Estate Buyout</span>
+                          Entire {PROPERTY_CONFIG.displayName}{' '}
+                          <span className="accent">Buyout (12 Keys)</span>
                         </h2>
                         <p className="room-desc">
-                          Reserve all 12 rooms &amp; suites across the estate with private dining lounge,
-                          gardens, bonfire lawn, and dedicated host team exclusively for your group.
+                          Reserve all 12 suites across {PROPERTY_CONFIG.displayName} (4 Studio
+                          Suites, 4 Garden Suites, and 4 Family Attics) with private command of our
+                          seasonal outdoor pool, apple-orchard lawns, hearth dining hall, gated SUV
+                          parking, and dedicated host team.
                         </p>
-                        <p style={{ color: 'var(--gold-bright)', fontSize: '1.15rem' }}>
-                          ₹1,45,000 / night (includes daily breakfast for up to 24 guests)
+                        <p style={{ color: 'var(--gold-bright)', fontSize: '1.15rem', marginBottom: 0 }}>
+                          ₹{PROPERTY_CONFIG.fullBuyoutPerNight.toLocaleString('en-IN')} / night
+                          <span style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                            Room-only full 12-key estate buyout · custom Himachali Dham &amp; meal plans coordinated directly
+                          </span>
                         </p>
                       </div>
                     ) : (
@@ -462,7 +605,11 @@ export function BookingPage() {
                             className={`suite-select-card${isSelected ? ' is-selected' : ''}`}
                           >
                             <div className="suite-select-thumb">
-                              <img src={room.image} alt={room.title} />
+                              <ResponsiveImage
+                                src={room.image}
+                                alt={room.title}
+                                sizes="(max-width: 680px) 92vw, 220px"
+                              />
                             </div>
                             <div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
@@ -656,7 +803,7 @@ export function BookingPage() {
                         <div className="field">
                           <label htmlFor="bk-email">EMAIL ADDRESS</label>
                           <span id="bk-email-hint" className="field-hint">
-                            Format: you@email.com
+                            Format: You@domain.com
                           </span>
                           <input
                             id="bk-email"
@@ -664,14 +811,14 @@ export function BookingPage() {
                             type="email"
                             required
                             autoComplete="email"
-                            placeholder="you@email.com"
+                            placeholder="You@domain.com"
                             value={guestEmail}
                             onChange={(e) => setGuestEmail(e.target.value)}
                             aria-describedby="bk-email-hint"
                             data-error="bk-email-err"
                           />
                           <div id="bk-email-err" className="field-error">
-                            Enter a valid email address for booking confirmation.
+                            Enter a valid email address for booking confirmation (e.g. You@domain.com).
                           </div>
                         </div>
 
@@ -686,7 +833,7 @@ export function BookingPage() {
                             type="tel"
                             required
                             autoComplete="tel"
-                            placeholder="+91 98765 43210"
+                            placeholder={PROPERTY_CONFIG.phone}
                             value={guestPhone}
                             onChange={(e) => setGuestPhone(e.target.value)}
                             aria-describedby="bk-phone-hint"
@@ -800,7 +947,7 @@ export function BookingPage() {
                 <p className="room-tier">YOUR STAY FOLIO</p>
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', margin: '0 0 1rem' }}>
                   {fullEstateBuyout
-                    ? 'Entire Estate Buyout'
+                    ? 'Entire Kriday Villa Buyout (12 Keys)'
                     : `${effectiveRoomCount} × ${selectedRoom.title}`}
                 </h3>
 
@@ -874,22 +1021,19 @@ export function BookingPage() {
                   </div>
                 )}
 
-                <div
-                  style={{
-                    marginTop: '1.15rem',
-                    padding: '0.75rem',
-                    borderRadius: '4px',
-                    background: 'rgba(212, 175, 55, 0.08)',
-                    border: '1px solid rgba(212, 175, 55, 0.2)',
-                    fontSize: '0.76rem',
-                    color: 'var(--text-secondary)',
-                    display: 'flex',
-                    gap: '0.5rem',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ShieldCheck size={15} style={{ color: 'var(--gold-bright)', flexShrink: 0 }} />
-                  <span>Direct-booking best rate guaranteed · Zero OTA fees</span>
+                <div className="guarantee-strip" aria-label="Direct booking guarantees">
+                  <div className="guarantee-strip-item">
+                    <ShieldCheck size={15} aria-hidden="true" />
+                    <span>0% OTA fee · Best direct tariff guaranteed</span>
+                  </div>
+                  <div className="guarantee-strip-item">
+                    <Tag size={15} aria-hidden="true" />
+                    <span>KRIDAY10 &amp; STAY3 direct privilege codes</span>
+                  </div>
+                  <div className="guarantee-strip-item">
+                    <Clock size={15} aria-hidden="true" />
+                    <span>Free cancellation up to 7 days prior</span>
+                  </div>
                 </div>
               </aside>
             </div>

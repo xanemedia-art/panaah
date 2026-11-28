@@ -1,10 +1,11 @@
 import { useGSAP } from '@gsap/react';
-import { ArrowRight, Compass, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, Layers, ShieldCheck, Waves } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { MaskRevealText, StatCounter } from '../components/KineticText';
 import { PageHero } from '../components/PageHero';
+import { ResponsiveImage } from '../components/ResponsiveImage';
 import { TransitionLink } from '../components/TransitionLink';
-import { STORY_BEATS, STORY_STATS } from '../data/retreatData';
+import { PROPERTY_CONFIG, STORY_BEATS, STORY_STATS } from '../data/retreatData';
 import { ensureGsapRegistered, gsap, prefersReducedMotion, ScrollTrigger } from '../utils/gsapMotion';
 
 ensureGsapRegistered();
@@ -13,17 +14,17 @@ const CRAFT_PILLARS = [
   {
     icon: Layers,
     title: 'Kath-Kuni Inspired Timber',
-    copy: 'Interlocking aged deodar wood and local Kullu slate provide natural thermal insulation against crisp Himalayan nights.',
+    copy: 'Interlocking aged deodar wood and local Kullu stone masonry provide natural acoustic calm and thermal warmth against crisp 2,050m Jagatsukh nights.',
+  },
+  {
+    icon: Waves,
+    title: 'Outdoor Pool & Orchard Grounds',
+    copy: 'Terraced apple-orchard lawns frame Kriday Villa’s seasonal outdoor freshwater swimming pool and sunlit cedar loungers on Manali’s serene Left Bank.',
   },
   {
     icon: Compass,
-    title: '2,050m Sightline Orientation',
-    copy: 'Every balcony and picture window is oriented to capture morning alpine sun while sheltering terraces from valley gusts.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Intimate 12-Key Sanctuary',
-    copy: 'Limited room count preserves unhurried privacy, quiet garden paths, and personalized host attention for every guest.',
+    title: 'Intimate 12-Key Boutique Scale',
+    copy: 'Limited to four Studio Suites, four Garden Suites, and four Family Attics to preserve unhurried privacy, gated SUV access, and dedicated host care.',
   },
 ];
 
@@ -61,9 +62,9 @@ export function AboutPage() {
     <>
       <PageHero
         eyebrow="OUR STORY & HERITAGE"
-        title="A Sanctuary"
-        accentWord="Awaits"
-        description="Conceived as a quiet mountain refuge in Manali, Panaah brings together traditional Himachali craft and restorative luxury."
+        title="Jagatsukh"
+        accentWord="Sanctuary"
+        description={`Conceived on Manali’s Left Bank as a private mountain estate, ${PROPERTY_CONFIG.displayName} is now a Himachal Tourism registered 12-key boutique resort & seasonal outdoor pool sanctuary.`}
         image="/images/suite-balcony.jpg"
         crumbLabel="OUR STORY"
       />
@@ -74,22 +75,23 @@ export function AboutPage() {
             <span className="eyebrow">CHRONICLE OF THE ESTATE</span>
             <MaskRevealText>
               <h2 className="section-heading" style={{ marginTop: '0.85rem' }}>
-                Rooted in <span className="accent">Mountain Stillness</span>
+                Rooted in <span className="accent">Left Bank Stillness</span>
               </h2>
             </MaskRevealText>
             <p className="section-subcopy">
-              Scroll or tap each chapter to explore the philosophy behind Panaah.
+              Scroll or tap each chapter to explore the philosophy behind {PROPERTY_CONFIG.displayName}.
             </p>
           </div>
 
           <div className="scrolly-grid">
             <div className="scrolly-media-sticky">
               {STORY_BEATS.map((beat, idx) => (
-                <img
+                <ResponsiveImage
                   key={beat.id}
                   src={beat.image}
                   alt={beat.title}
                   className={idx === activeBeat ? 'is-active' : ''}
+                  sizes="(max-width: 900px) 100vw, 48vw"
                 />
               ))}
               <div className="scrolly-caption-pill">
@@ -170,7 +172,12 @@ export function AboutPage() {
             })}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+          <div className="compliance-banner reveal-on-scroll" style={{ marginTop: '2.25rem' }}>
+            <ShieldCheck size={18} aria-hidden="true" />
+            <span>{PROPERTY_CONFIG.complianceNote}</span>
+          </div>
+
+          <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
             <TransitionLink to="/rooms" className="btn-outline-gold">
               EXPLORE SUITES &amp; ACCOMMODATIONS <ArrowRight size={14} />
             </TransitionLink>

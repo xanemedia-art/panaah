@@ -1,5 +1,6 @@
 import { ArrowUpRight, BedDouble, Eye, Maximize2, Sparkles } from 'lucide-react';
 import type { RoomItem } from '../data/retreatData';
+import { ResponsiveImage } from './ResponsiveImage';
 import { TransitionLink } from './TransitionLink';
 
 interface PanoramicRoomCardProps {
@@ -32,7 +33,11 @@ export function PanoramicRoomCard({
         className="panoramic-room-bg"
         style={enableViewTransition ? { viewTransitionName: `suite-hero-${room.slug}` } : undefined}
       >
-        <img src={room.image} alt={room.title} loading="lazy" />
+        <ResponsiveImage
+          src={room.image}
+          alt={room.title}
+          sizes="(max-width: 900px) 94vw, 1120px"
+        />
       </div>
       <div className="panoramic-room-scrim" aria-hidden="true" />
 

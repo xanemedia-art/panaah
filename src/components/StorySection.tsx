@@ -1,5 +1,6 @@
-import { STORY_STATS } from '../data/retreatData';
+import { PROPERTY_CONFIG, STORY_STATS } from '../data/retreatData';
 import { MaskRevealText, StatCounter } from './KineticText';
+import { ResponsiveImage } from './ResponsiveImage';
 
 export function StorySection() {
   return (
@@ -11,10 +12,10 @@ export function StorySection() {
 
         <div className="story-grid">
           <div className="story-image-frame curtain-reveal">
-            <img
+            <ResponsiveImage
               src="/images/DSC_2387.jpg"
-              alt="Honey-pine A-frame bedroom inside Panaah framing green Manali slopes"
-              loading="lazy"
+              alt={`Honey-pine A-frame loft inside ${PROPERTY_CONFIG.displayName} framing deodar slopes in Jagatsukh, Manali`}
+              sizes="(max-width: 900px) 100vw, 48vw"
             />
           </div>
 
@@ -26,19 +27,19 @@ export function StorySection() {
             </MaskRevealText>
 
             <p className="reveal-on-scroll">
-              Nestled in the heart of Manali, surrounded by majestic Himalayan peaks and lush green
-              valleys, Panaah offers an unparalleled retreat where time gently surrenders to
-              tranquility.
+              Set along quiet Duhangan Road in historic Jagatsukh on Manali&apos;s Left Bank at
+              2,050 meters, {PROPERTY_CONFIG.displayName} began as a private mountain estate
+              surrounded by fruiting apple orchards and soaring deodar ridges.
             </p>
             <p className="reveal-on-scroll">
-              Every corner of our estate has been thoughtfully crafted to harmonize with
-              nature&apos;s splendor — from our elegantly appointed rooms to our serene garden spaces
-              — offering a sanctuary where mountains meet luxury.
+              Today, as a Himachal Tourism registered 12-key boutique resort, every corner
+              harmonizes hand-carved cedar balconies and warm stone interiors with our terraced
+              orchard lawns and seasonal outdoor freshwater swimming pool.
             </p>
             <p className="reveal-on-scroll">
-              The name &ldquo;Panaah&rdquo; means refuge or shelter, and that is exactly what we
-              offer — a haven away from the chaos of everyday life, where you can reconnect with
-              yourself and nature.
+              Removed from Mall Road traffic yet connected effortlessly to Naggar Castle, Solang
+              Valley, and Atal Tunnel, {PROPERTY_CONFIG.displayName} invites unhurried mornings over
+              saffron Kashmiri Kahwa and starry Himalayan nights beside our garden hearth.
             </p>
 
             <div className="story-stats">

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PROPERTY_CONFIG } from '../data/retreatData';
 
 export function ScrollElevationRail() {
-  const [fallbackScale, setFallbackScale] = useState(0.05);
+  const [fallbackScale, setFallbackScale] = useState<number | null>(null);
 
   useEffect(() => {
     const supportsScrollTimeline =
@@ -29,12 +29,7 @@ export function ScrollElevationRail() {
       <div className="scroll-rail-track">
         <div
           className="scroll-rail-fill"
-          style={
-            typeof CSS !== 'undefined' &&
-            CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)')
-              ? undefined
-              : { transform: `scaleY(${fallbackScale})` }
-          }
+          style={fallbackScale !== null ? { transform: `scaleY(${fallbackScale})` } : undefined}
         />
       </div>
     </aside>

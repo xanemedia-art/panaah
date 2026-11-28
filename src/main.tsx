@@ -1,10 +1,27 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
-import './styles/panaah.css';
+import { normalizePathname } from './seo/routeMeta';
+import './styles/kriday.css';
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root')!;
+const appTree = (
   <StrictMode>
     <App />
   </StrictMode>
 );
+
+const prerenderedPath = rootElement
+  .querySelector('main')
+  ?.getAttribute('data-prerender-path');
+const currentPath = normalizePathname(window.location.pathname);
+
+if (
+  rootElement.hasChildNodes() &&
+  rootElement.firstElementChild !== null &&
+  prerenderedPath === currentPath
+) {
+  hydrateRoot(rootElement, appTree);
+} else {
+  createRoot(rootElement).render(appTree);
+}

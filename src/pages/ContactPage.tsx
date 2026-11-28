@@ -23,7 +23,7 @@ export function ContactPage() {
         eyebrow="LOCATION & CONCIERGE"
         title="Find Your"
         accentWord="Sanctuary"
-        description="Anchored to our Manali mountain pin, with private SUV transfers, landmark drive times, and 24-hour concierge assistance."
+        description={`Anchored to our Duhangan Road, Jagatsukh pin in Manali — with private SUV transfers, landmark drive times, and 24-hour ${PROPERTY_CONFIG.displayName} concierge assistance.`}
         image="/images/DSC_2564.jpg"
         crumbLabel="LOCATION & CONTACT"
       />
@@ -34,7 +34,7 @@ export function ContactPage() {
             <div>
               <div className="map-embed-frame">
                 <iframe
-                  title="Panaah Manali Google Maps Location"
+                  title={`${PROPERTY_CONFIG.displayName} Jagatsukh Manali Google Maps Location`}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   src={`https://maps.google.com/maps?q=${PROPERTY_CONFIG.mapsEmbedQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
@@ -123,8 +123,9 @@ export function ContactPage() {
                 By Air (Bhuntar — KUU)
               </h3>
               <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                Daily flights connect Delhi &amp; Chandigarh to Kullu–Manali Airport. Our concierge
-                arranges private 75-minute SUV pickups straight to the villa gate.
+                Daily flights connect Delhi &amp; Chandigarh to Kullu–Manali Airport (45 km). Our
+                concierge arranges private 90-minute SUV pickups straight to our gated Jagatsukh
+                compound.
               </p>
             </article>
 

@@ -9,11 +9,11 @@ export function Footer() {
         <div className="footer-grid">
           <div>
             <TransitionLink to="/" className="brand-wordmark">
-              PANAAH
+              {PROPERTY_CONFIG.brand}
             </TransitionLink>
             <p className="footer-brand-desc">
-              Your sanctuary in the mountains. A luxury retreat dedicated to providing the most
-              unparalleled hospitality since 2024.
+              A private Jagatsukh mountain estate evolved into a Himachal Tourism registered 12-key
+              boutique resort &amp; seasonal outdoor pool sanctuary on Manali&apos;s serene Left Bank.
             </p>
             <div className="social-row">
               <a
@@ -28,14 +28,14 @@ export function Footer() {
               <a
                 href={`mailto:${PROPERTY_CONFIG.email}`}
                 className="social-btn"
-                aria-label="Email Panaah"
+                aria-label={`Email ${PROPERTY_CONFIG.displayName}`}
               >
                 <Mail size={15} />
               </a>
               <a
                 href={`tel:${PROPERTY_CONFIG.phone.replace(/\s+/g, '')}`}
                 className="social-btn"
-                aria-label="Call Panaah"
+                aria-label={`Call ${PROPERTY_CONFIG.displayName}`}
               >
                 <Phone size={15} />
               </a>
@@ -55,6 +55,15 @@ export function Footer() {
               <li><TransitionLink to="/gallery">Gallery</TransitionLink></li>
               <li><TransitionLink to="/contact">Location &amp; Contact</TransitionLink></li>
               <li><TransitionLink to="/book">Reserve a Stay</TransitionLink></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="footer-col-title">PLAN &amp; COMPARE</h3>
+            <ul className="footer-nav-list">
+              <li><TransitionLink to="/stays-in-manali">Stays Comparison</TransitionLink></li>
+              <li><TransitionLink to="/manali-travel-guide">Manali Travel Guide</TransitionLink></li>
+              <li><TransitionLink to="/faq">Guest FAQs</TransitionLink></li>
             </ul>
           </div>
 
@@ -95,9 +104,13 @@ export function Footer() {
           </div>
         </div>
 
+        <p className="footer-compliance-note">{PROPERTY_CONFIG.complianceNote}</p>
+
         <div className="footer-bottom">
-          <span>&copy; 2026 Panaah. All rights reserved.</span>
+          <span>&copy; 2026 {PROPERTY_CONFIG.displayName}. All rights reserved.</span>
           <div className="footer-legal">
+            <TransitionLink to="/faq">Guest FAQs</TransitionLink>
+            <TransitionLink to="/privacy">Privacy Policy</TransitionLink>
             <TransitionLink to="/contact">Guest Policies</TransitionLink>
             <TransitionLink to="/book">Book Direct</TransitionLink>
           </div>

@@ -6,9 +6,11 @@ import {
   ShieldCheck,
   Trees,
   UtensilsCrossed,
+  Waves,
   Wind,
 } from 'lucide-react';
 import { AMENITIES, type AmenityItem } from '../data/retreatData';
+import { ResponsiveImage } from './ResponsiveImage';
 
 interface AmenitiesSectionProps {
   onDiscoverAmenity: (amenityTitle: string) => void;
@@ -16,6 +18,8 @@ interface AmenitiesSectionProps {
 
 function AmenityIcon({ type }: { type: AmenityItem['icon'] }) {
   switch (type) {
+    case 'pool':
+      return <Waves size={20} />;
     case 'mountain':
       return <Mountain size={20} />;
     case 'utensils':
@@ -47,7 +51,7 @@ export function AmenitiesSection({ onDiscoverAmenity }: AmenitiesSectionProps) {
           className={`experience-bg-layer${idx === activeIndex ? ' is-active' : ''}`}
           aria-hidden="true"
         >
-          <img src={item.image} alt="" />
+          <ResponsiveImage src={item.image} alt="" sizes="100vw" />
         </div>
       ))}
 

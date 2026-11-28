@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { GalleryItem } from '../data/retreatData';
 import { attachDialogFallbacks, closeDialogWithAnimation } from '../utils/webModern';
+import { ResponsiveImage } from './ResponsiveImage';
 
 interface GalleryLightboxProps {
   items: GalleryItem[];
@@ -74,7 +75,13 @@ export function GalleryLightbox({
             <X size={18} />
           </button>
 
-          <img className="lightbox-img" src={activeItem.src} alt={activeItem.alt} />
+          <ResponsiveImage
+            className="lightbox-img"
+            src={activeItem.src}
+            alt={activeItem.alt}
+            priority
+            sizes="(max-width: 980px) 92vw, 980px"
+          />
 
           <div className="lightbox-bar">
             <div>

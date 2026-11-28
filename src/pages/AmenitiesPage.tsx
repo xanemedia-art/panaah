@@ -46,7 +46,7 @@ export function AmenitiesPage() {
         eyebrow="THE SANCTUARY EXPERIENCE"
         title="Curated"
         accentWord="Amenities"
-        description="From 360-degree Himalayan vistas and artisanal Himachali dining to 24/7 bespoke concierge, every detail is shaped around ease."
+        description="From our seasonal outdoor freshwater swimming pool and 360-degree Jagatsukh mountain vistas to hearth dining and 24/7 bespoke concierge, every detail centers on unhurried ease."
         image="/images/DSC_2498.jpg"
         crumbLabel="AMENITIES"
       />

@@ -21,7 +21,7 @@ export function HomePage() {
 
       <section className="luminance-banner" aria-label="Sanctuary philosophy">
         <div className="container">
-          <LuminanceQuote quote="“Where cedar silence meets snow-crowned horizons — a private refuge high above the valley.”" />
+          <LuminanceQuote quote="“Where cedar stillness meets orchard horizons — a quiet Jagatsukh sanctuary and outdoor pool retreat above the Manali valley.”" />
         </div>
       </section>
 
@@ -30,7 +30,8 @@ export function HomePage() {
       <RoomsSection
         onBookRoom={(roomTitle) => {
           const found = ROOMS.find((r) => r.title === roomTitle);
-          transitionNavigate(found ? `/book?room=${found.slug}` : '/book');
+          const bookUrl = found ? `/book?room=${found.slug}` : '/book';
+          transitionNavigate(bookUrl);
         }}
       />
 
